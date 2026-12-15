@@ -1,0 +1,35 @@
+name: DataSecure Security Scan
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run DataSecure
+        id: datasecure
+        uses: akashgtub/DataSecure@v1
+        with:
+          scan-path: "."
+          fail-on: "critical"
+          format: "html"
+          output: "datasecure-report.html"
+
+      - name: Display scan results
+        if: always()
+        run: |
+          echo "DataSecure scan completed."
+          echo "Findings: ${{ steps.datasecure.outputs.findings-count }}"
+          echo "Critical: ${{ steps.datasecure.outputs.critical-count }}"
+          echo "High: ${{ steps.datasecure.outputs.high-count }}"
