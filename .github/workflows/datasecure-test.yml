@@ -1,0 +1,44 @@
+
+name: Test DataSecure AI Security Scanner
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-datasecure:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout test repository
+        uses: actions/checkout@v4
+
+      - name: Run DataSecure AI Security Scanner
+        id: datasecure
+        uses: akashgtub/DataSecure@v1.0.0
+        with:
+          scan-path: .
+          fail-on: critical
+          format: json
+          output: datasecure-report.json
+          llm: true
+          quiet: true
+
+      - name: Display scan results
+        if: always()
+        run: |
+          echo "Findings: ${{ steps.datasecure.outputs.findings-count }}"
+          echo "Critical: ${{ steps.datasecure.outputs.critical-count }}"
+          echo "High: ${{ steps.datasecure.outputs.high-count }}"
+          echo "Medium: ${{ steps.datasecure.outputs.medium-count }}"
+          echo "Exit code: ${{ steps.datasecure.outputs.exit-code }}"
+          echo "Report: ${{ steps.datasecure.outputs.report-path }}"
+
+      - name: Upload DataSecure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: datasecure-security-report
+          path: datasecure-report.json
+          if-no-files-found: warn
