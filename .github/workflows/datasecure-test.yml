@@ -22,7 +22,6 @@ jobs:
           fail-on: critical
           format: json
           output: datasecure-report.json
-          llm: true
           quiet: true
 
       - name: Display scan results
